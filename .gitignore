@@ -1,0 +1,10 @@
+*.jks
+*.keystore
+*.jar
+*.apk
+*.idsig
+bin/
+obj/
+gen/
+out/
+__pycache__/
