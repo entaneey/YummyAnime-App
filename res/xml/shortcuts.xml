@@ -1,0 +1,5 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+ <shortcut android:shortcutId="log" android:shortcutShortLabel="@string/log">
+  <intent android:action="me.ya.app.LOG" android:targetPackage="me.ya.app" android:targetClass="me.ya.app.Main"/>
+ </shortcut>
+</shortcuts>
