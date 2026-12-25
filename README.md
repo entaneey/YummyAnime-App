@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/icon.png" width="120" alt="YammyAnime"></p>
-<h1 align="center">YammyAnime</h1>
+<h1 align="center">YammyAnime-App</h1>
 <p align="center">Неофициальное Android-приложение для сайта YummyAnime</p>
 
 <!-- Чтобы показать скриншоты, загрузите в папку docs файлы 1.jpg, 2.jpg, 3.jpg и удалите эту строку и строку после блока
