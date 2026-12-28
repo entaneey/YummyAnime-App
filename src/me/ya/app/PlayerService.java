@@ -7,7 +7,7 @@ import android.media.session.*;
 import android.os.*;
 
 public class PlayerService extends Service {
-  static PlayerService me; static boolean playing; static String player = ""; static long pos, dur; static float rate = 1; static String title = "YammyAnime";
+  static PlayerService me; static boolean playing; static String player = "", frame = ""; static long pos, dur; static float rate = 1; static String title = "YummyAnime";
   private MediaSession session; private PowerManager.WakeLock lock;
 
   public void onCreate() {
@@ -29,7 +29,7 @@ public class PlayerService extends Service {
   void show() {
     session.setMetadata(new MediaMetadata.Builder()
         .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-        .putString(MediaMetadata.METADATA_KEY_ARTIST, player.length() > 0 ? "YammyAnime · " + player : "YammyAnime")
+        .putString(MediaMetadata.METADATA_KEY_ARTIST, (frame + player).length() > 0 ? "YummyAnime · " + (frame.length() > 0 ? frame : player) : "YummyAnime")
         .putLong(MediaMetadata.METADATA_KEY_DURATION, dur > 0 ? dur : -1)
         .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, BitmapFactory.decodeResource(getResources(), R.drawable.logo)).build());
     session.setPlaybackState(new PlaybackState.Builder()

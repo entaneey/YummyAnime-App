@@ -19,11 +19,12 @@ class Offline extends View {
     setVisibility(GONE);
   }
 
+  private boolean busy;
+  void busy(boolean b) { busy = b; invalidate(); }
   static boolean online(Context c) {
     ConnectivityManager m = c.getSystemService(ConnectivityManager.class);
     NetworkCapabilities n = m.getNetworkCapabilities(m.getActiveNetwork());
-    return n != null && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+    return n != null && n.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
   }
 
   protected void onDraw(Canvas c) {
@@ -32,7 +33,7 @@ class Offline extends View {
     p.setColor(Color.WHITE);
     p.setTextSize(u * 0.09f);
     float name = h * 0.5f - u * 0.04f, line = name - u * 0.12f;
-    c.drawText("YammyAnime", w / 2, name, p);
+    c.drawText("YummyAnime", w / 2, name, p);
     p.setTextSize(u * 0.055f);
     c.drawText("Нет соединения с", w / 2, line, p);
     if (pic != null) {
@@ -42,15 +43,15 @@ class Offline extends View {
     }
     float bw = u * 0.62f, top = h * 0.5f + u * 0.08f;
     button.set((w - bw) / 2, top, (w + bw) / 2, top + u * 0.14f);
-    p.setColor(0xFFFF6766);
+    p.setColor(busy ? 0xFF444444 : 0xFFFF6766);
     c.drawRoundRect(button, u * 0.015f, u * 0.015f, p);
     p.setColor(Color.WHITE);
     p.setTextSize(u * 0.05f);
-    c.drawText("Повторить", w / 2, button.centerY() - (p.ascent() + p.descent()) / 2, p);
+    c.drawText(busy ? "Подключение…" : "Повторить", w / 2, button.centerY() - (p.ascent() + p.descent()) / 2, p);
   }
 
   public boolean onTouchEvent(MotionEvent e) {
-    if (e.getAction() == MotionEvent.ACTION_UP && button.contains(e.getX(), e.getY())) retry.run();
+    if (e.getAction() == MotionEvent.ACTION_UP && !busy && button.contains(e.getX(), e.getY())) retry.run();
     return true;
   }
 }

@@ -44,10 +44,10 @@ class Splash extends View {
     c.restore();
 
     text.setTextSize(100);
-    text.setTextSize(Math.min(100 * w * 0.6f / text.measureText("YammyAnime"), h * 0.06f));
+    text.setTextSize(Math.min(100 * w * 0.6f / text.measureText("YummyAnime"), h * 0.06f));
     text.setColor(Color.WHITE);
     text.setAlpha((int) (255 * clamp((t - 800) / 900f)));
-    c.drawText("YammyAnime", w / 2, h * 0.875f - (text.ascent() + text.descent()) / 2, text);
+    c.drawText("YummyAnime", w / 2, h * 0.875f - (text.ascent() + text.descent()) / 2, text);
 
     if (!closing && t > 2200 && (ready || t > 7000)) {
       closing = true;

@@ -55,7 +55,10 @@ class Rules {
     String h = u.getHost();
     if (h == null || u.getEncodedPath() == null) return false;
     String path = u.getEncodedPath() + (u.getEncodedQuery() == null ? "" : "?" + u.getEncodedQuery());
-    return match(block, h, path) && !match(allow, h, path);
+    // у Kodik два домена, правила для них общие
+    String twin = h.endsWith("kodik.info") ? "kodikplayer.com" : h.endsWith("kodikplayer.com") ? "kodik.info" : null;
+    return (match(block, h, path) || twin != null && match(block, twin, path))
+        && !(match(allow, h, path) || twin != null && match(allow, twin, path));
   }
   static synchronized String style(String h) {
     StringBuilder b = new StringBuilder();

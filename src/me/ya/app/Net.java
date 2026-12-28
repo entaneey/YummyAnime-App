@@ -6,7 +6,11 @@ import java.net.*;
 import java.util.Map;
 
 class Net {
-  static final String HOOK = "(function(){if(window.__ya)return;window.__ya=1;var last,sent=0,fid=String(Math.random());"
+  static final String HOOK = "(function(){if(window.__ya)return;window.__ya=1;if(location.hostname.indexOf('hcaptcha')>=0)return;"
+    + "var last,sent=0,fid=String(Math.random()),pn='';"
+    + "[['yummyplayer','Yummy'],['kodik','Kodik'],['iframeCVH','CVH'],['alloha','Alloha'],['aksor','Aksor'],['youtu','YouTube']]"
+    + ".forEach(function(p){if(!pn&&(location.hostname+location.pathname).indexOf(p[0])>=0)pn=p[1]});"
+    + ""
     + "if(location.pathname.indexOf('iframeCVH')>=0){"
     + "var pr=function(o,d){if(!o||typeof o!=='object'||d>12)return o;for(var k in o){var v=o[k];if(k==='vast'&&v&&typeof v==='object'){"
     + "for(var c in v){var x=v[c];if(Array.isArray(x))x.length=0;else if(x&&typeof x==='object')for(var y in x)delete x[y]}}else pr(v,d+1)}return o};"
@@ -14,27 +18,44 @@ class Net {
     + "var rj=Response.prototype.json;Response.prototype.json=function(){return rj.call(this).then(function(o){return pr(o,0)})}}"
     + "function on(e){var m=e.target;if(!m||!m.play||m.loop||m.__ad||(m.currentSrc||'').indexOf('adfox')>=0||(m.muted&&!(m.duration>60)))return;"
     + "if(e.type==='timeupdate'&&Date.now()-sent<3000)return;sent=Date.now();last=m;"
-    + "try{YaMedia.state(fid,!m.paused&&!m.ended,m.currentTime||0,isFinite(m.duration)?m.duration:0,m.readyState<3?0:m.playbackRate)}catch(x){}}"
+    + "try{YaMedia.state(fid,!m.paused&&!m.ended,m.currentTime||0,isFinite(m.duration)?m.duration:0,m.readyState<3?0:m.playbackRate,pn)}catch(x){}}"
     + "var roots=[document];"
     + "function loud(e){var m=e.target;if(m.tagName!=='VIDEO'||m.__vol||(location.hostname+document.referrer).indexOf('aksor')<0)return;m.__vol=1;"
     + "[0,600,2000].forEach(function(t){setTimeout(function(){m.volume=1},t)})}document.addEventListener('playing',loud,true);"
     + "function hear(d){['playing','pause','ended','seeked','durationchange','ratechange','waiting','timeupdate'].forEach(function(n){d.addEventListener(n,on,true)});['loadstart','loadedmetadata','play','playing','timeupdate'].forEach(function(n){d.addEventListener(n,function(){kill()},true)})}hear(document);"
     + "var sh=Element.prototype.attachShadow;if(sh)Element.prototype.attachShadow=function(o){var r=sh.call(this,o);roots.push(r);hear(r);return r};"
     + "function media(q){var l=[];for(var j=0;j<roots.length;j++){var v=roots[j].querySelectorAll(q);for(var k=0;k<v.length;k++)l.push(v[k])}return l}"
-    + "function kill(){var vids=media('video');if(!vids.some(function(m){return m.__ad||(m.duration>0&&m.duration<=90)||(m.currentSrc||'').indexOf('adfox')>=0}))return;var ad=false,btn=null,a=media('button,a,div,span');"
-    + "for(var i=0;i<a.length;i++){var s=a[i].textContent.trim().toLowerCase();if(s.length>30)continue;"
-    + "if(s.indexOf('пропустить рекламу')===0||s.indexOf('skip ad')===0)a[i].click();if(s.indexOf('реклама (')===0)ad=true;if(s==='пропустить')btn=a[i]}"
-    + "for(var q=0;q<vids.length;q++){var m=vids[q];if((m.currentSrc||'').indexOf('adfox')>=0||(ad&&m.duration>0&&m.duration<=90)){"
+    + "function src(m){var s=m.currentSrc||'';return s.indexOf('adfox')>=0||s.indexOf('strm.yandex')>=0}"
+    + "var cvh=location.pathname.indexOf('iframeCVH')>=0,told=0;"
+    + "var shade=null,since=0,calm=0,gave=false;"
+    + "function cover(on){if(on){calm=0;if(!shade&&!gave&&document.body){since=Date.now();shade=document.createElement('div');"
+    + "shade.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:#000;z-index:2147483647;display:flex;align-items:center;justify-content:center';var c=document.createElement('div');c.style.cssText='width:46px;height:46px;border-radius:50%;border:4px solid #333;border-top-color:#ff6766';shade.appendChild(c);document.body.appendChild(shade);if(c.animate)c.animate([{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:700,iterations:Infinity});"
+    + "}}else{calm++;if(calm>5)gave=false}"
+    + "if(shade&&(calm>5||Date.now()-since>25000)){if(calm<=5)gave=true;shade.remove();shade=null}}"
+    + "var veiled=[];function hide(e){while(e.parentElement&&e.parentElement!==document.body&&e.parentElement.textContent.trim()===e.textContent.trim())e=e.parentElement;"
+    + "if(veiled.indexOf(e)<0){veiled.push(e);e.style.setProperty('opacity','0','important')}}"
+    + "function unhide(){veiled=veiled.filter(function(e){if(e.textContent.trim().toLowerCase().indexOf('загрузка рекламы')===0)return true;e.style.removeProperty('opacity');return false})}"
+    + "function kill(){var vids=media('video');if(!(cvh||window!==window.top||vids.some(function(m){return m.__ad||(m.duration>0&&m.duration<=90)||src(m)})))return;"
+    // «Реклама · 12 с», «Реклама (12 сек)», «Пропустить через 1»
+    + "var ad=false,load=false,btn=null,a=media('button,a,div,span,p');for(var i=0;i<a.length;i++){var s=a[i].textContent.trim().toLowerCase();if(s.length>30)continue;var vis=!a[i].getClientRects||a[i].getClientRects().length>0;if(s.indexOf('загрузка рекламы')===0){load=true;hide(a[i])}"
+    + "if(s.indexOf('пропустить рекламу')===0||s.indexOf('skip ad')===0)a[i].click();"
+    + "if(vis&&((s.indexOf('реклама')===0&&/[0-9]/.test(s))||s.indexOf('пропустить через')===0))ad=true;else if(s.indexOf('пропустить')===0&&s.length<16)btn=a[i]}"
+    + "for(var q=0;q<vids.length;q++){var m=vids[q];if(src(m)||(ad&&m.duration>0&&m.duration<=90)){"
     + "if(!m.__ad){m.__ad=1;m.__mu=m.muted;m.style.opacity='0'}m.muted=true;m.playbackRate=16;if(isFinite(m.duration)&&m.duration-m.currentTime>0.15)m.currentTime=m.duration-0.05}"
-    + "else if(m.__ad){m.__ad=0;m.muted=m.__mu;m.playbackRate=1;m.style.opacity=''}}if(ad&&btn)btn.click()}"
-    + "setInterval(kill,100);"
+    + "else if(m.__ad){m.__ad=0;m.muted=m.__mu;m.playbackRate=1;m.style.opacity=''}}"
+    + "if(cvh||window!==window.top){cover(ad||load);unhide()}if(ad&&!told){told=1;try{YaMedia.note('AD videos='+vids.map(function(v){return Math.round(v.duration)}).join(','))}catch(x){}}if(!ad)told=0;if(ad&&btn)btn.click()}"
+    + "setInterval(kill,50);if(window.MutationObserver&&(cvh||window!==window.top)){var due=false,mo=new MutationObserver(function(){if(due)return;due=true;Promise.resolve().then(function(){due=false;kill()})});"
+    + "setInterval(function(){roots.forEach(function(r){if(!r.__mo){r.__mo=1;mo.observe(r,{childList:true,subtree:true,characterData:true})}})},100)}"
     + "function run(d){var all=media('video,audio');if(last&&all.indexOf(last)<0)all.push(last);"
     + "if(d==='ya:pause'){all.forEach(function(m){if(!m.paused)m.pause()});return}var t=last||all[0];if(!t||!YaMedia.owns(fid))return;"
     + "if(d==='ya:play')t.play();else if(d.indexOf('ya:seek:')===0)t.currentTime=+d.slice(8)}"
     + "var seen=null;setInterval(function(){try{var p=String(YaMedia.cmd()),i=p.indexOf(':'),n=p.slice(0,i);"
     + "if(seen!==null&&n!==seen)run(p.slice(i+1));seen=n}catch(x){}},300);"
     + "addEventListener('message',function(e){var d=e.data;if(typeof d!=='string'||d.indexOf('ya:')!==0)return;run(d);"
-    + "for(var i=0;i<frames.length;i++)frames[i].postMessage(d,'*')})})();";
+    + "for(var i=0;i<frames.length;i++)frames[i].postMessage(d,'*')});"
+    // касания внутри слайдера не доходят до страницы: передаём их ей для обновления свайпом (Main.pull)
+    + "if(window!==window.top&&location.hostname==='static.yani.tv'&&location.pathname.indexOf('/slider')===0)['touchstart','touchmove','touchend','touchcancel'].forEach(function(n){"
+    + "addEventListener(n,function(e){var t=e.changedTouches[0];if(e.touches.length<2)parent.postMessage('yapull:'+n.slice(5)+':'+t.clientX+':'+t.clientY,'*')},{capture:true,passive:true})})})();";
   private static final String[] ADS = {"doubleclick.net","googlesyndication.com","googleadservices.com","adservice.google.com",
     "mc.yandex.ru","an.yandex.ru","yandexadexchange.net","adfox.ru","adfox.yandex.ru","adriver.ru","betweendigital.com","buzzoola.com",
     "mgid.com","marketgid.com","adsterra.com","propellerads.com","onclickads.net","popads.net","popcash.net","exoclick.com",
@@ -131,7 +152,9 @@ class Net {
     } catch (Exception e) { return null; }
   }
 
+  static volatile boolean off;
   static WebResourceResponse handle(WebResourceRequest r) {
+    if (off) return null;
     Map<String, String> head = r.getRequestHeaders();
     String host = r.getUrl().getHost(), ref = head.get("Referer"), path = String.valueOf(r.getUrl().getPath());
     if ("plapi.cdnvideohub.com".equals(host) && path.endsWith("/playlist") && "GET".equals(r.getMethod())) return playlist(r);
